@@ -30,6 +30,11 @@ data "google_project" "current" {
 
 locals {
   project_id = var.project_id != "" ? var.project_id : data.google_project.current.project_id
+  budget_threshold_rules = [
+    { threshold_percent = 0.5, spend_basis = "CURRENT_SPEND" },
+    { threshold_percent = 0.8, spend_basis = "CURRENT_SPEND" },
+    { threshold_percent = 1.0, spend_basis = "CURRENT_SPEND" },
+  ]
 }
 
 # Enable Cloud Billing Budget API
@@ -67,19 +72,12 @@ resource "google_billing_budget" "monthly_budget" {
   }
 
   # Alert at 50%, 80%, and 100% of budget
-  threshold_rules {
-    threshold_percent = 0.5
-    spend_basis       = "CURRENT_SPEND"
-  }
-
-  threshold_rules {
-    threshold_percent = 0.8
-    spend_basis       = "CURRENT_SPEND"
-  }
-
-  threshold_rules {
-    threshold_percent = 1.0
-    spend_basis       = "CURRENT_SPEND"
+  dynamic "threshold_rules" {
+    for_each = local.budget_threshold_rules
+    content {
+      threshold_percent = threshold_rules.value.threshold_percent
+      spend_basis       = threshold_rules.value.spend_basis
+    }
   }
 
   # Email notifications
@@ -152,19 +150,12 @@ resource "google_billing_budget" "project_budget" {
   }
 
   # Alert at 50%, 80%, and 100% of budget
-  threshold_rules {
-    threshold_percent = 0.5
-    spend_basis       = "CURRENT_SPEND"
-  }
-
-  threshold_rules {
-    threshold_percent = 0.8
-    spend_basis       = "CURRENT_SPEND"
-  }
-
-  threshold_rules {
-    threshold_percent = 1.0
-    spend_basis       = "CURRENT_SPEND"
+  dynamic "threshold_rules" {
+    for_each = local.budget_threshold_rules
+    content {
+      threshold_percent = threshold_rules.value.threshold_percent
+      spend_basis       = threshold_rules.value.spend_basis
+    }
   }
 
   # Email notifications
