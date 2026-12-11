@@ -208,12 +208,14 @@ budget_alert_emails = [
 ```
 
 ### Customize Alert Thresholds (Advanced)
-Edit [main.tf](main.tf) to customize alert percentages:
-```terraform
-# Modify threshold rules in any budget resource
-threshold_rules {
-  threshold_percent = 0.6   # Alert at 60% instead of 80%
-  spend_basis       = "CURRENT_SPEND"
+Edit the `budget_threshold_rules` local in [main.tf](main.tf) to customize alert percentages. Both the monthly and project budget resources use this shared list, so changes apply to both:
+```hcl
+locals {
+  budget_threshold_rules = [
+    { threshold_percent = 0.5, spend_basis = "CURRENT_SPEND" },
+    { threshold_percent = 0.8, spend_basis = "CURRENT_SPEND" },
+    { threshold_percent = 1.0, spend_basis = "CURRENT_SPEND" },
+  ]
 }
 ```
 
